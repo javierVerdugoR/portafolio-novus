@@ -2159,7 +2159,7 @@ export default function NOVUSPage() {
   const [ctV, sctV] = useState(false);
 
   // Typewriter
-  const TW_PHRASES = ["Convierto problemas en código.", "Del problema a la solución.", "Soluciones que importan."];
+  const TW_PHRASES = ["¿Listo para un nuevo proyecto?", "Tecnología seria, trato directo.", "Hablemos."];
   const [twText, setTwText] = useState("");
   const [twIdx, setTwIdx] = useState(0);
   const [twDel, setTwDel] = useState(false);
@@ -2537,9 +2537,9 @@ export default function NOVUSPage() {
                     whiteSpace: "nowrap",
                   }}
                 >
-                  <span style={{ display: "block" }}>Convierto problemas en código.</span>
-                  <span style={{ display: "block", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Del problema a la solución.</span>
-                  <span style={{ display: "block" }}>Soluciones que importan.</span>
+                  <span style={{ display: "block" }}>¿Listo para un nuevo proyecto?</span>
+                  <span style={{ display: "block", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Tecnología seria, trato directo.</span>
+                  <span style={{ display: "block" }}>Hablemos.</span>
                 </h1>
                 {/* Mobile: estático igual que desktop */}
                 <h1
@@ -2554,9 +2554,9 @@ export default function NOVUSPage() {
                     marginBottom: ".5rem",
                   }}
                 >
-                  <span style={{ display: "block", marginBottom: ".15em" }}>Convierto problemas en código.</span>
-                  <span style={{ display: "block", marginBottom: ".15em", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Del problema a la solución.</span>
-                  <span style={{ display: "block" }}>Soluciones que importan.</span>
+                  <span style={{ display: "block", marginBottom: ".15em" }}>¿Listo para un nuevo proyecto?</span>
+                  <span style={{ display: "block", marginBottom: ".15em", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Tecnología seria, trato directo.</span>
+                  <span style={{ display: "block" }}>Hablemos.</span>
                 </h1>
               </div>
 
@@ -2579,6 +2579,7 @@ export default function NOVUSPage() {
                 justifyContent: "flex-end",
                 alignItems: "center",
                 alignSelf: "center",
+                paddingRight: "clamp(1rem, 3vw, 5rem)",
               }}
             >
               <div style={{ position: "relative", display: "inline-block" }}>
@@ -2973,36 +2974,34 @@ export default function NOVUSPage() {
           <div
             className="sv-header"
             style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "3rem",
-              alignItems: "end",
+              display: "flex",
+              flexDirection: "column",
+              gap: "1.2rem",
               marginBottom: "3.5rem",
+              maxWidth: 680,
               opacity: svV ? 1 : 0,
               transform: svV ? "none" : "translateY(24px)",
               transition: "all .7s ease",
             }}
           >
-            <div>
-              <span
-                className="stag"
-                style={{ marginBottom: "1rem", display: "flex" }}
-              >
-                Servicios
-              </span>
-              <TypewriterTitle
-                parts={[{ text: "Soluciones a medida para cada cliente" }]}
-                style={{
-                  fontFamily: "'Space Grotesk',sans-serif",
-                  fontWeight: 700,
-                  fontSize: "clamp(1.6rem,3vw,2.6rem)",
-                  color: "#f0f4ff",
-                  letterSpacing: "-.02em",
-                  lineHeight: 1.18,
-                  margin: 0,
-                }}
-              />
-            </div>
+            <span
+              className="stag"
+              style={{ marginBottom: ".25rem", display: "flex" }}
+            >
+              Servicios
+            </span>
+            <TypewriterTitle
+              parts={[{ text: "Soluciones a medida para cada cliente" }]}
+              style={{
+                fontFamily: "'Space Grotesk',sans-serif",
+                fontWeight: 700,
+                fontSize: "clamp(2rem,4vw,3.4rem)",
+                color: "#f0f4ff",
+                letterSpacing: "-.02em",
+                lineHeight: 1.12,
+                margin: 0,
+              }}
+            />
             <p
               style={{
                 fontSize: ".95rem",
@@ -3010,7 +3009,6 @@ export default function NOVUSPage() {
                 color: "rgba(255,255,255,.42)",
                 fontWeight: 300,
                 margin: 0,
-                paddingBottom: ".2rem",
               }}
             >
               Cada proyecto es diferente, y lo trato como tal. Me involucro
@@ -3145,7 +3143,7 @@ export default function NOVUSPage() {
                 style={{
                   fontFamily: "'Space Grotesk',sans-serif",
                   fontWeight: 700,
-                  fontSize: "clamp(1.8rem,4vw,2.8rem)",
+                  fontSize: "clamp(2rem,4.5vw,3.4rem)",
                   color: "#f0f4ff",
                   letterSpacing: "-.02em",
                   lineHeight: 1.12,
@@ -3280,7 +3278,7 @@ export default function NOVUSPage() {
           overflow: "hidden",
         }}
       >
-        <ContactPatternBackground />
+        <AntigravityCanvas />
         <div className="wrap" style={{ position: "relative", zIndex: 1 }}>
           <div
             style={{
@@ -3307,7 +3305,7 @@ export default function NOVUSPage() {
               style={{
                 fontFamily: "'Space Grotesk',sans-serif",
                 fontWeight: 700,
-                fontSize: "clamp(1.6rem,4vw,2.8rem)",
+                fontSize: "clamp(2rem,4.5vw,3.4rem)",
                 color: "#f0f4ff",
                 letterSpacing: "-.02em",
                 lineHeight: 1.18,
