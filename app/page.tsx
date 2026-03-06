@@ -2555,7 +2555,7 @@ export default function NOVUSPage() {
                   }}
                 >
                   <span style={{ display: "block", marginBottom: ".15em" }}>¿Listo para un nuevo proyecto?</span>
-                  <span style={{ display: "block", marginBottom: ".15em", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>oluciones tecnológicas a la medida de tu negocio.</span>
+                  <span style={{ display: "block", marginBottom: ".15em", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Soluciones tecnológicas a la medida de tu negocio.</span>
                   <span style={{ display: "block" }}>Desarrollo serio, rápido, limpio y profesional.</span>
                 </h1>
               </div>
