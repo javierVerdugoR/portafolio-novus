@@ -78,28 +78,33 @@ const RESPONSIVE_CSS = `
 
   /* ── Portfolio cube layout ── */
   @media (max-width: 900px) {
+    .portfolio-section   { height: auto !important; }
     .cube-sticky {
-      height: 100dvh !important;
+      position: relative !important;
+      height: auto !important;
       overflow: visible !important;
-      align-items: flex-start !important;
-      padding-top: 4.5rem !important;
-      padding-bottom: 2rem !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      padding: 4rem 0 2rem !important;
     }
     .cube-layout {
       grid-template-columns: 1fr !important;
-      gap: 1rem !important;
+      gap: .8rem !important;
       display: flex !important;
       flex-direction: column !important;
     }
-    .cube-left           { order: 2 !important; }
-    .cube-right          { order: 1 !important; overflow: clip !important; }
+    .cube-left           { order: 0 !important; }
+    .cube-right          { order: 1 !important; overflow: visible !important; display: flex !important; align-items: flex-start !important; padding: 0 1rem !important; }
     .cube-info-desc      { display: none !important; }
     .cube-hint           { display: none !important; }
-    .cube-heading        { display: none !important; }
+    .cube-heading        { display: flex !important; }
     .cube-title-ticker   { display: none !important; }
-    .cube-dots           { margin-top: .8rem !important; }
+    .cube-dots           { margin-top: .6rem !important; }
+    .cube-left .cube-dots { display: none !important; }
     .cube-tags           { margin-top: .6rem !important; }
     .cube-desktop-only   { display: none !important; }
+    .cube-right > div    { width: 100% !important; max-width: 100% !important; }
   }
   @media (min-width: 901px) {
     .cube-mobile-only    { display: none !important; }
@@ -1309,16 +1314,26 @@ function ConstellationCanvas() {
       mouse.x = e.clientX - r.left;
       mouse.y = e.clientY - r.top;
     };
+    const onTouch = (e: TouchEvent) => {
+      const r = el.getBoundingClientRect();
+      const t = e.touches[0];
+      mouse.x = t.clientX - r.left;
+      mouse.y = t.clientY - r.top;
+    };
     const onLeave = () => { mouse.x = -9999; mouse.y = -9999; };
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseleave", onLeave);
+    el.addEventListener("touchmove", onTouch, { passive: true });
+    el.addEventListener("touchend", onLeave);
+    const ro = new ResizeObserver(resize);
+    ro.observe(el.parentElement!);
     window.addEventListener("resize", resize);
     const N = 80;
     const dots = Array.from({ length: N }, () => ({
       x: Math.random() * el.width,
       y: Math.random() * el.height,
-      vx: (Math.random() - .5) * .4,
-      vy: (Math.random() - .5) * .4,
+      vx: (Math.random() - .5) * 1.0,
+      vy: (Math.random() - .5) * 1.0,
     }));
     const LINK = 140, REPEL = 100;
     const draw = () => {
@@ -1331,7 +1346,10 @@ function ConstellationCanvas() {
           d.vx -= (dx / dist) * f;
           d.vy -= (dy / dist) * f;
         }
-        d.vx *= .98; d.vy *= .98;
+        d.vx *= .995; d.vy *= .995;
+        // Keep minimum speed so dots never stall
+        const spd = Math.hypot(d.vx, d.vy);
+        if (spd < 0.25) { d.vx += (Math.random() - .5) * 0.15; d.vy += (Math.random() - .5) * 0.15; }
         d.x = (d.x + d.vx + el.width) % el.width;
         d.y = (d.y + d.vy + el.height) % el.height;
         ctx.beginPath();
@@ -1360,6 +1378,9 @@ function ConstellationCanvas() {
       cancelAnimationFrame(raf);
       el.removeEventListener("mousemove", onMove);
       el.removeEventListener("mouseleave", onLeave);
+      el.removeEventListener("touchmove", onTouch);
+      el.removeEventListener("touchend", onLeave);
+      ro.disconnect();
       window.removeEventListener("resize", resize);
     };
   }, []);
@@ -1628,17 +1649,6 @@ function CubePortfolio() {
           >
             {p.title}
           </h3>
-          <span
-            className="pill"
-            style={{
-              marginLeft: "auto",
-              flexShrink: 0,
-              display: "inline-block",
-              fontSize: ".68rem",
-            }}
-          >
-            {p.tag}
-          </span>
         </div>
         <p
           style={{
@@ -1652,6 +1662,18 @@ function CubePortfolio() {
         >
           {p.desc}
         </p>
+        {/* Badge encima del stack */}
+        <span
+          className="pill"
+          style={{
+            display: "inline-block",
+            fontSize: ".68rem",
+            marginBottom: ".6rem",
+            alignSelf: "flex-start",
+          }}
+        >
+          {p.tag}
+        </span>
         {/* Footer de la card: stack */}
         <div
           style={{
@@ -1802,12 +1824,13 @@ function CubePortfolio() {
   const H = cubeH > 0 ? `${Math.round(cubeH / 2)}px` : "28vh";
   // half-width for mobile horizontal cube — perspective is set far (1600px) to minimise projection overflow
   const H_m = cubeW > 0 ? `${Math.round(cubeW / 2)}px` : "180px";
-  const MOBILE_CARD_H = 390;
+  const MOBILE_CARD_H = 480;
 
   return (
     <div
       ref={wrapRef}
       id="portafolio"
+      className="portfolio-section"
       style={{
         height: `${100 + 20 * (PORTFOLIO.length - 1)}vh`,
         position: "relative",
@@ -1853,7 +1876,7 @@ function CubePortfolio() {
             pointerEvents: "none",
           }}
         />
-        <div className="wrap" style={{ width: "100%" }}>
+        <div className="wrap" style={{ width: "100%", flex: 1, display: "flex", flexDirection: "column" }}>
           <div
             className="cube-layout"
             style={{
@@ -2004,7 +2027,9 @@ function CubePortfolio() {
               style={{
                 width: "100%",
                 display: "flex",
-                justifyContent: "center",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: "1rem",
               }}
             >
               <div
@@ -2043,6 +2068,35 @@ function CubePortfolio() {
                   />
                 </div>
               </div>
+              {/* Dots indicator — mobile only, below card */}
+              <div style={{ display: "flex", gap: ".5rem", alignItems: "center", justifyContent: "center", width: "92%", maxWidth: 360 }}>
+                {PORTFOLIO.map((_, i) => (
+                  <div
+                    key={i}
+                    onClick={() => { rotateCube(i); startAuto(); }}
+                    style={{
+                      height: 3,
+                      borderRadius: 3,
+                      cursor: "pointer",
+                      width: i === active ? 36 : 12,
+                      background: "rgba(255,255,255,.12)",
+                      transition: "all .4s ease",
+                      position: "relative",
+                      overflow: "hidden",
+                    }}
+                  >
+                    {i === active && (
+                      <div style={{ position: "absolute", inset: 0, background: "#00d4b0", width: `${timerPct}%`, transition: `width ${TICK}ms linear`, borderRadius: 3 }} />
+                    )}
+                    {i !== active && (
+                      <div style={{ position: "absolute", inset: 0, background: i < active ? "#00d4b0" : "transparent", borderRadius: 3 }} />
+                    )}
+                  </div>
+                ))}
+                <span style={{ marginLeft: ".5rem", fontSize: ".72rem", fontFamily: "'Inter',sans-serif", color: "rgba(255,255,255,.25)", letterSpacing: ".12em" }}>
+                  {String(active + 1).padStart(2, "0")} / {String(PORTFOLIO.length).padStart(2, "0")}
+                </span>
+              </div>
             </div>
             {/* Desktop cube (vertical rotateX) */}
             <div
@@ -2080,6 +2134,7 @@ function CubePortfolio() {
                 />
               </div>
             </div>
+
           </div>
         </div>
       </div>
