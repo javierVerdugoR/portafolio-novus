@@ -2797,7 +2797,7 @@ export default function NOVUSPage() {
                       marginBottom: ".3rem",
                     }}
                   >
-                    Tesis con enfasis en Inteligencia Artificial
+                    Tesis con énfasis en Inteligencia Artificial
                   </div>
                   <div
                     style={{
@@ -2809,7 +2809,7 @@ export default function NOVUSPage() {
                     <span style={{ color: "#f0f4ff", fontWeight: 600 }}>
                       Sistema de Traducción de Lenguaje de Señas Mexicano
                     </span>{" "}
-                    <br />a texto y voz. <br />
+                    a texto y voz. <br />
                     Redes neuronales aplicadas a tecnología de inclusión social.
                   </div>
                 </div>
@@ -3013,9 +3013,9 @@ export default function NOVUSPage() {
                 paddingBottom: ".2rem",
               }}
             >
-              Cada servicio está pensado para entornos reales — no prototipos.
-              Combinando código sólido, infraestructura en la nube y
-              metodologías modernas para entregar resultados que perduran.
+              Cada proyecto es diferente, y lo trato como tal. Me involucro
+              desde el primer día para entender bien lo que necesitas y
+              construir una solución que realmente te funcione.
             </p>
           </div>
           <div
