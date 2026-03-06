@@ -2159,7 +2159,7 @@ export default function NOVUSPage() {
   const [ctV, sctV] = useState(false);
 
   // Typewriter
-  const TW_PHRASES = ["¿Listo para un nuevo proyecto?", "Tecnología seria, trato directo.", "Hablemos."];
+  const TW_PHRASES = ["¿Listo para un nuevo proyecto?", "Soluciones tecnológicas a la medida de tu negocio.", "Desarrollo serio, Rápido, limpio y profesional.."];
   const [twText, setTwText] = useState("");
   const [twIdx, setTwIdx] = useState(0);
   const [twDel, setTwDel] = useState(false);
@@ -2538,8 +2538,8 @@ export default function NOVUSPage() {
                   }}
                 >
                   <span style={{ display: "block" }}>¿Listo para un nuevo proyecto?</span>
-                  <span style={{ display: "block", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Tecnología seria, trato directo.</span>
-                  <span style={{ display: "block" }}>Hablemos.</span>
+                  <span style={{ display: "block", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Soluciones tecnológicas a <br />la medida de tu negocio.</span>
+                  <span style={{ display: "block" }}>Desarrollo serio, rápido, <br />limpio y profesional.</span>
                 </h1>
                 {/* Mobile: estático igual que desktop */}
                 <h1
@@ -2555,8 +2555,8 @@ export default function NOVUSPage() {
                   }}
                 >
                   <span style={{ display: "block", marginBottom: ".15em" }}>¿Listo para un nuevo proyecto?</span>
-                  <span style={{ display: "block", marginBottom: ".15em", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Tecnología seria, trato directo.</span>
-                  <span style={{ display: "block" }}>Hablemos.</span>
+                  <span style={{ display: "block", marginBottom: ".15em", backgroundImage: "linear-gradient(90deg,#00d4b0,#5ef5e0)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>oluciones tecnológicas a la medida de tu negocio.</span>
+                  <span style={{ display: "block" }}>Desarrollo serio, rápido, limpio y profesional.</span>
                 </h1>
               </div>
 
