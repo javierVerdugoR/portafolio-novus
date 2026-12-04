@@ -177,7 +177,6 @@ nav a { text-decoration: none; }
   transition: all .5s cubic-bezier(.23,1,.32,1);
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(10px);
 }
 .card::before {
   content: '';

@@ -1,6 +1,24 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { Lightbulb, Target } from "lucide-react";
+import {
+  Lightbulb,
+  Target,
+  CalendarClock,
+  UtensilsCrossed,
+  Headset,
+  TrendingUp,
+  LayoutDashboard,
+  Mail,
+  Workflow,
+  ScanText,
+  BookOpenCheck,
+  DatabaseZap,
+  Boxes,
+  ShieldCheck,
+  LifeBuoy,
+  Gauge,
+  Smile,
+} from "lucide-react";
 
 // ─── Estilos responsive inyectados ───────────────────────────────────────────
 const RESPONSIVE_CSS = `
@@ -215,156 +233,174 @@ const RESPONSIVE_CSS = `
     .contact-form { padding: 1.6rem !important; }
   }
 
-  /* ── Stack chips ── */
-  @media (max-width: 400px) {
-    .stack-chips { gap: .4rem !important; }
-    .stack-chip  { padding: .38rem .6rem .38rem .5rem !important; }
-  }
 `;
-
-// ─── Motor de partículas antigravity ─────────────────────────────────────────
+// ─── Motor de partículas antigravity (NUBE DE FLUIDO INTERACTIVO) ───────────
 function AntigravityCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
   useEffect(() => {
-    const canvas = canvasRef.current as HTMLCanvasElement;
+    const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d")!;
+    let animId = 0;
+    
+    const particles: any[] = [];
+    const numParticles = 1400; // Densidad orgánica para la nube
+    
+    // Dimensiones iniciales del lienzo
+    let cx = window.innerWidth / 2;
+    let cy = window.innerHeight / 2;
+    
+    // Punto central dinámico que flotará siguiendo al mouse
+    const cloudCenter = { x: cx, y: cy };
+    const mouse = { x: cx, y: cy, active: false };
 
-    const PALETTE = [
-      "rgba(0,212,176,0.35)","rgba(0,212,176,0.25)","rgba(0,196,160,0.30)","rgba(94,245,224,0.28)",
-      "rgba(0,229,204,0.22)","rgba(0,191,173,0.28)","rgba(52,211,153,0.25)","rgba(127,255,212,0.20)",
-      "rgba(0,212,176,0.18)","rgba(77,255,212,0.22)","rgba(0,201,184,0.30)","rgba(160,255,240,0.18)",
-    ];
+    const onMouseMove = (e: MouseEvent) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+    };
+    
+    const onMouseLeave = () => {
+      mouse.active = false;
+    };
 
-    const mouse = { x: -9999, y: -9999 };
-    let particles: any[] = [];
-    let animId = 0, t = 0;
-
-    function build() {
-      particles = [];
-      const area = canvas.width * canvas.height;
-      const N = Math.min(Math.floor(area / 1000), 1200);
-      for (let i = 0; i < N; i++) {
-        const hx = Math.random() * canvas.width;
-        const hy = Math.random() * canvas.height;
-        const col = PALETTE[Math.floor(Math.random() * PALETTE.length)];
-        const size = Math.random();
-        particles.push({
-          hx, hy,
-          x: hx, y: hy,
-          vx: 0, vy: 0,
-          w: 1.5 + size * 5,
-          h: 0.6 + size * 1.2,
-          rot: Math.random() * Math.PI * 2,
-          color: col,
-          alpha: 0.2 + size * 0.6,
-          // Visible idle drift — each particle wanders noticeably
-          bf:  0.18 + Math.random() * 0.28,
-          bph: Math.random() * Math.PI * 2,
-          tf:  0.14 + Math.random() * 0.22,
-          tph: Math.random() * Math.PI * 2,
-          ba: 12 + Math.random() * 18,   // was 4-12, now 12-30
-          ta:  9 + Math.random() * 14,   // was 3-9,  now 9-23
-          spring: 0.014 + Math.random() * 0.010,
-          damp:   0.84  + Math.random() * 0.08,
-        });
-      }
-    }
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseleave", onMouseLeave);
 
     const resize = () => {
       const p = canvas.parentElement;
-      canvas.width  = p ? p.clientWidth  : window.innerWidth;
+      canvas.width = p ? p.clientWidth : window.innerWidth;
       canvas.height = p ? p.clientHeight : window.innerHeight;
-      build();
+      
+      cx = canvas.width / 2;
+      cy = canvas.height / 2;
+      
+      particles.length = 0;
+      
+      // Tamaño delimitado de la nube (No satura toda la pantalla)
+      const maxRadius = Math.min(canvas.width, canvas.height) * 0.52; 
+      
+      for (let i = 0; i < numParticles; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const r = maxRadius * Math.pow(Math.random(), 1.3); 
+        
+        // Desplazamiento local estático relativo al centro de la nube
+        const offsetX = Math.cos(angle) * r;
+        const offsetY = Math.sin(angle) * r;
+        
+        particles.push({
+          offsetX, offsetY,
+          x: cx + offsetX, y: cy + offsetY,   
+          vx: 0, vy: 0,             
+          radius: r,
+          maxRadius,
+          length: Math.random() * 2 + 3.5, // Trazo corto y limpio
+          thickness: Math.random() * 1.3 + 1.2,
+          angleField: Math.random() * Math.PI * 2 // Desfase único para la onda
+        });
+      }
     };
+    
     resize();
     window.addEventListener("resize", resize);
 
-    // Track raw mouse — no target chasing, particles react directly
-    const onMove = (e: MouseEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; };
-    const onLeave = () => { mouse.x = -9999; mouse.y = -9999; };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseleave", onLeave);
-
-    // Click burst
-    window.addEventListener("click", (e) => {
-      for (let i = 0; i < 20; i++) {
-        const a = Math.random() * Math.PI * 2, s = Math.random() * 9 + 4;
-        const col = PALETTE[Math.floor(Math.random() * PALETTE.length)];
-        particles.push({
-          hx: e.clientX, hy: e.clientY,
-          x: e.clientX, y: e.clientY,
-          vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-          w: Math.random() * 4 + 2, h: Math.random() * 1.2 + 0.5,
-          rot: Math.random() * Math.PI, color: col,
-          alpha: 0.9, alphaDecay: 0.016 + Math.random() * 0.012,
-          spring: 0, damp: 0.87, burst: true,
-          bf:0, bph:0, tf:0, tph:0, ba:0, ta:0,
-        });
+    // Gradiente horizontal dinámico (Azul -> Magenta -> Naranja)
+    const getColor = (xPos: number, opacity: number) => {
+      const ratio = Math.max(0, Math.min(1, xPos / canvas.width));
+      let hue;
+      if (ratio < 0.5) {
+        hue = 215 + (ratio * 2) * (310 - 215); 
+      } else {
+        hue = 310 + ((ratio - 0.5) * 2) * (380 - 310); 
+        if (hue >= 360) hue -= 360;
       }
-    });
+      return `hsla(${hue}, 95%, 62%, ${opacity})`;
+    };
 
-    const REPEL_R = 180;     // cursor influence radius
-    const REPEL_F = 6.5;     // repulsion strength
+    // Ajuste fino de constantes físicas (Efecto dona y sábana elástica)
+    const REPULSION_RADIUS = 135; // El hueco libre de ~3cm alrededor del ratón
+    const REPULSION_FORCE = 7.5;  // Magnitud de empuje del cursor
+    const SPRING = 0.055;         // Coeficiente de elasticidad del resorte
+    const FRICTION = 0.78;        // Amortiguación para evitar vibración robótica
 
-    const draw = () => {
-      t += 0.012;
+    const draw = (time: number) => {
+      // Limpia el lienzo respetando el color de fondo subyacente de la web
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Persecución fluida y amortiguada del centro de la nube hacia el mouse
+      const targetCX = mouse.active ? mouse.x : cx;
+      const targetCY = mouse.active ? mouse.y : cy;
+      
+      cloudCenter.x += (targetCX - cloudCenter.x) * 0.035; 
+      cloudCenter.y += (targetCY - cloudCenter.y) * 0.035;
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
+      particles.forEach((p) => {
+        // LA CLAVE DEL EFECTO: La onda armónica corre de forma continua sobre el tiempo 
+        // e independiente del desplazamiento, manteniendo la agitación de la tela intacta.
+        const waveX = Math.sin(time * 0.0016 + p.angleField) * 16;
+        const waveY = Math.cos(time * 0.0013 + p.angleField) * 16;
 
-        // ── Burst particles ──
-        if (p.burst) {
-          p.alpha -= p.alphaDecay;
-          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
-          p.vx *= p.damp; p.vy *= p.damp; p.vy += 0.03;
-          p.x += p.vx; p.y += p.vy;
-          drawDash(ctx, p, p.alpha);
-          continue;
+        // El punto de destino final de la partícula combina la traslación + su offset + su onda viva
+        const anchorX = cloudCenter.x + p.offsetX + waveX;
+        const anchorY = cloudCenter.y + p.offsetY + waveY;
+
+        // Campo magnético de repulsión (Generación de la dona vacía)
+        if (mouse.active) {
+          const dxMouse = p.x - mouse.x;
+          const dyMouse = p.y - mouse.y;
+          const distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse) || 1;
+
+          if (distMouse < REPULSION_RADIUS) {
+            const force = Math.pow((REPULSION_RADIUS - distMouse) / REPULSION_RADIUS, 1.3);
+            p.vx += (dxMouse / distMouse) * force * REPULSION_FORCE;
+            p.vy += (dyMouse / distMouse) * force * REPULSION_FORCE;
+          }
         }
 
-        // ── Idle breathing: each particle floats gently around home ──
-        const idleX = Math.sin(t * p.bf  + p.bph) * p.ba;
-        const idleY = Math.cos(t * p.tf  + p.tph) * p.ta;
-        const restX = p.hx + idleX;
-        const restY = p.hy + idleY;
+        // Integración de fuerzas de restitución (Ley de Hooke)
+        p.vx += (anchorX - p.x) * SPRING;
+        p.vy += (anchorY - p.y) * SPRING;
+        p.vx *= FRICTION;
+        p.vy *= FRICTION;
+        p.x += p.vx;
+        p.y += p.vy;
 
-        // ── Cursor repulsion ──
-        const dx = p.x - mouse.x, dy = p.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        let ax = 0, ay = 0;
-        if (dist < REPEL_R) {
-          // Smooth falloff — stronger the closer
-          const force = REPEL_F * Math.pow(1 - dist / REPEL_R, 2);
-          ax += (dx / dist) * force;
-          ay += (dy / dist) * force;
-        }
+        // Atenuación visual hacia la periferia exterior de la nube
+        const opacity = 1 - Math.pow(p.radius / p.maxRadius, 1.5);
+        if (opacity <= 0.02) return;
 
-        // ── Spring back to idle rest position ──
-        ax += (restX - p.x) * p.spring;
-        ay += (restY - p.y) * p.spring;
-
-        p.vx = (p.vx + ax) * p.damp;
-        p.vy = (p.vy + ay) * p.damp;
-
-        const spd = Math.sqrt(p.vx*p.vx + p.vy*p.vy);
-        if (spd > 14) { p.vx *= 14/spd; p.vy *= 14/spd; }
-        p.x += p.vx; p.y += p.vy;
-        if (spd > 0.15) p.rot += (Math.atan2(p.vy, p.vx) - p.rot) * 0.12;
-
-        drawDash(ctx, p, p.alpha);
-      }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        
+        // Orientación concéntrica/tangencial respecto al centro de gravedad actual
+        const orientationAngle = Math.atan2(p.y - cloudCenter.y, p.x - cloudCenter.x) + Math.PI / 2;
+        ctx.rotate(orientationAngle);
+        
+        ctx.beginPath();
+        ctx.moveTo(-p.length, 0);
+        ctx.lineTo(p.length, 0);
+        
+        ctx.strokeStyle = getColor(p.x, opacity);
+        ctx.lineWidth = p.thickness;
+        ctx.lineCap = "round";
+        ctx.stroke();
+        
+        ctx.restore();
+      });
+      
       animId = requestAnimationFrame(draw);
     };
+    
     animId = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseleave", onMouseLeave);
     };
   }, []);
+
   return (
     <canvas
       ref={canvasRef}
@@ -373,7 +409,7 @@ function AntigravityCanvas() {
         inset: 0,
         width: "100%",
         height: "100%",
-        pointerEvents: "none",
+        pointerEvents: "auto", 
         zIndex: 1,
       }}
     />
@@ -843,391 +879,82 @@ function NetworkBackground() {
 // ─── DATOS ────────────────────────────────────────────────────────────────────
 const SERVICES = [
   {
-    icon: (
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <rect x="2" y="3" width="20" height="14" rx="2" />
-        <path d="M8 21h8" />
-        <path d="M12 17v4" />
-      </svg>
-    ),
-    title: "Desarrollo de Plataformas Web",
-    desc: "Construcción de sistemas Full Stack con React y Next.js en frontend, Node.js en backend y PostgreSQL como base de datos. Arquitecturas SSR y CSR optimizadas para escalabilidad, alto tráfico y gestión documental crítica.",
+    icon: <CalendarClock size={28} strokeWidth={1.4} />,
+    title: "Asistente de Reservaciones y Citas",
+    desc: "Agenda automática por WhatsApp o web para restaurantes, consultorios, barberías y spas. Conectado a Google Calendar, con recordatorios y confirmación automática para reducir inasistencias.",
   },
   {
-    icon: (
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-      </svg>
-    ),
-    title: "Arquitectura Cloud & DevOps",
-    desc: "Despliegue y administración de infraestructura en DigitalOcean: Droplets, servidores dedicados de bases de datos y almacenamiento Spaces. Contenerización con Docker, gestión de servidores Ubuntu Server y configuración de Nginx.",
+    icon: <UtensilsCrossed size={28} strokeWidth={1.4} />,
+    title: "Pedidos y Cobro para Restaurantes",
+    desc: "Menú digital con código QR, pedidos desde la mesa o para llevar, pago en línea con Stripe, Mercado Pago o Clip, y ticket enviado directo a cocina.",
   },
   {
-    icon: (
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      </svg>
-    ),
-    title: "Gestión Web, DNS & Seguridad",
-    desc: "Diseño y despliegue de sitios corporativos con administración integral: compra de dominios, configuración de registros DNS, certificados SSL y vinculación con servidores. Infraestructura web sólida y segura desde el primer día.",
+    icon: <Headset size={28} strokeWidth={1.4} />,
+    title: "Agente de Atención al Cliente 24/7",
+    desc: "Bot entrenado con los documentos y preguntas frecuentes de tu negocio, disponible en WhatsApp, web o Messenger para responder en cualquier momento del día.",
   },
   {
-    icon: (
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="m16 18 6-6-6-6" />
-        <path d="M8 6l-6 6 6 6" />
-        <path d="m14.5 4-5 16" />
-      </svg>
-    ),
-    title: "Maquetado mediante Vibe Coding con IA",
-    desc: "Una de las razones por las que los proyectos se encarecen es porque los cambios llegan tarde. Por eso antes de desarrollar, maqueto tu sistema con apoyo de IA así puedes ver cómo va a funcionar, pedir ajustes y tomar decisiones con información real, no con suposiciones. El desarrollo arranca cuando ambos estamos seguros de lo que se va a construir.",
+    icon: <TrendingUp size={28} strokeWidth={1.4} />,
+    title: "Pronóstico de Demanda e Inventario",
+    desc: "Modelos que estiman cuánto comprar o producir por día, pensados para restaurantes, farmacias y retail que buscan reducir mermas y quiebres de stock.",
   },
   {
-    icon: (
-      <svg
-        width="28"
-        height="28"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="m16 18 6-6-6-6" />
-        <path d="M8 6l-6 6 6 6" />
-        <path d="m14.5 4-5 16" />
-      </svg>
-    ),
-    title: "creacion de sistema de manejo de inventarios",
-    desc: "Desarrollo sistemas de gestión de inventarios adaptados al flujo de tu negocio. Entradas, salidas, stock mínimo, historial todo en un solo lugar, accesible y fácil de usar.",
+    icon: <LayoutDashboard size={28} strokeWidth={1.4} />,
+    title: "Dashboards como Servicio",
+    desc: "Tableros en Looker Studio, Qlik o Power BI con suscripción mensual de mantenimiento, para ver el estado real del negocio en todo momento.",
+  },
+  {
+    icon: <Mail size={28} strokeWidth={1.4} />,
+    title: "Reportes Automáticos",
+    desc: "Envío diario de KPIs por correo o WhatsApp usando n8n y BigQuery, directo a dueños y gerentes, sin depender de alguien que arme el reporte a mano.",
+  },
+  {
+    icon: <Workflow size={28} strokeWidth={1.4} />,
+    title: "Automatización de Procesos Administrativos",
+    desc: "Flujos con Apps Script y n8n para facturación, conciliaciones, altas de clientes y aprobaciones, eliminando tareas repetitivas y propensas a error.",
+  },
+  {
+    icon: <ScanText size={28} strokeWidth={1.4} />,
+    title: "Lectura Inteligente de Documentos",
+    desc: "OCR e IA para extraer datos de facturas, identificaciones, comprobantes y estados de cuenta, validándolos de forma automática.",
+  },
+  {
+    icon: <BookOpenCheck size={28} strokeWidth={1.4} />,
+    title: "Base de Conocimiento Interna (RAG)",
+    desc: "Un chat interno que responde preguntas sobre los manuales, políticas y procesos de la empresa, entrenado con tu propia documentación.",
+  },
+  {
+    icon: <DatabaseZap size={28} strokeWidth={1.4} />,
+    title: "Migración y Modernización de Datos",
+    desc: "Migración de Excel o SQL Server a BigQuery, con pipelines ETL y procesos de calidad de datos para dejar la información lista para analizar.",
+  },
+  {
+    icon: <Boxes size={28} strokeWidth={1.4} />,
+    title: "Aplicaciones de Gestión",
+    desc: "Sistemas ERP, control de ventas e inventarios y páginas web, a la medida del flujo de trabajo de tu negocio.",
   },
 ];
 
-const PORTFOLIO = [
+const GUARANTEES = [
   {
-    tag: "Plataforma de Gestión Documental",
-    title: "ARGUS",
-    desc: "Sistema digital para la supervisión y control operativo de obras de construcción. Permite el seguimiento en tiempo real, gestión de aprobaciones y trazabilidad documental completa. Desarrollado con React, Next.js, Node.js y PostgreSQL; desplegado en infraestructura cloud de DigitalOcean con Docker.",
-    stack: ["Next.js", "Node.js", "PostgreSQL", "Docker", "DigitalOcean"],
-    icon: (
-      <svg
-        width="44"
-        height="44"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M4 22v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" />
-        <path d="M18 10V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v4" />
-        <path d="M14 14h1" />
-        <path d="M9 14h1" />
-      </svg>
-    ),
+    icon: <ShieldCheck size={22} strokeWidth={1.6} />,
+    title: "Siempre funcionando",
+    desc: "Monitoreo y mantenimiento continuo para que tu negocio nunca se quede sin atender a un cliente por una falla técnica.",
   },
   {
-    tag: "Software de Inclusión Social",
-    title: "GESTURA",
-    desc: "Intérprete de lenguaje de señas en tiempo real desarrollado como proyecto de inclusión para personas con discapacidad auditiva y del habla en Culiacán. Utiliza visión computacional y modelos de aprendizaje automático para traducir señas a texto de forma instantánea.",
-    stack: ["Python", "TensorFlow", "React", "WebSockets", "Redes Neuronales"],
-    icon: (
-      <svg
-        width="44"
-        height="44"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M18 11V6a2 2 0 0 0-4 0v0" />
-        <path d="M14 10V4a2 2 0 0 0-4 0v2" />
-        <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
-        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34" />
-        <path d="m7 14-.67.75C4.91 16.26 4 17.5 4 19" />
-      </svg>
-    ),
+    icon: <LifeBuoy size={22} strokeWidth={1.6} />,
+    title: "Soporte cuando lo necesitas",
+    desc: "Te resolvemos directo, sin tickets perdidos ni respuestas automáticas. Si algo falla, lo arreglamos rápido.",
   },
   {
-    tag: "Infraestructura Cloud en Producción",
-    title: "Infraestructura en la Nube",
-    desc: "Despliegue completo de la plataforma ARGUS en la nube: Droplet de aplicación, servidor dedicado de base de datos PostgreSQL y almacenamiento de objetos Spaces en DigitalOcean. Contenerización con Docker, proxy inverso con Nginx y configuración de seguridad SSL para entornos de producción.",
-    stack: ["DigitalOcean", "Ubuntu Server", "Docker", "Nginx", "SSL"],
-    icon: (
-      <svg
-        width="44"
-        height="44"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-      </svg>
-    ),
+    icon: <Gauge size={22} strokeWidth={1.6} />,
+    title: "Resultados que se notan",
+    desc: "Menos tiempo perdido, más clientes atendidos y menos errores humanos en tu operación diaria.",
   },
   {
-    tag: "Desarrollo de páginas web corporativas",
-    title: "Web Corporativa",
-    desc: "Páginas web corporativas para empresas del sector construcción, con diseño personalizado, optimización SEO y despliegue en servidor. Configuración de dominios, certificados SSL y mantenimiento continuo para garantizar presencia online sólida y segura.",
-    stack: ["DigitalOcean", "Ubuntu Server", "Docker", "Nginx", "SSL"],
-    icon: (
-      <svg
-        width="44"
-        height="44"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-      </svg>
-    ),
-  },
-];
-
-const STACK_GROUPS = [
-  {
-    label: "Frontend / Backend",
-    items: [
-      {
-        name: "JavaScript",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.69 1.02-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z" />
-          </svg>
-        ),
-      },
-      {
-        name: "TypeScript",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z" />
-          </svg>
-        ),
-      },
-      {
-        name: "React",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38a2.167 2.167 0 0 0-1.092-.278zm-.005 1.09c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44a23.476 23.476 0 0 0-3.107-.534A23.892 23.892 0 0 0 12.769 4.7c1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442a22.73 22.73 0 0 0-3.113.538 15.02 15.02 0 0 1-.254-1.42c-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87a25.64 25.64 0 0 1-4.412.005 26.139 26.139 0 0 1-1.183-1.86c-.372-.64-.71-1.29-1.018-1.946a25.17 25.17 0 0 1 1.013-1.954c.38-.66.773-1.286 1.18-1.868A25.245 25.245 0 0 1 12 8.1zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.31-.284 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933a25.952 25.952 0 0 0-1.345-2.32zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493a23.966 23.966 0 0 0-1.1-2.98c.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98a23.142 23.142 0 0 0-1.086 2.964c-.484-.15-.944-.318-1.37-.498-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.31.29-2.016.39a25.819 25.819 0 0 0 1.341-2.338zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143a22.005 22.005 0 0 1-2.006-.386c.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295a1.185 1.185 0 0 1-.553-.132c-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z" />
-          </svg>
-        ),
-      },
-      {
-        name: "Next.js",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M11.5725 0c-.1763 0-.3098.0013-.3584.0067-.0516.0053-.2159.021-.3636.0328-3.4088.3073-6.6017 2.1463-8.624 4.9728C1.1004 6.584.3802 8.3666.1082 10.255c-.0962.659-.108.8537-.108 1.7474.0001.9938.0117 1.188.1082 1.8478.6703 4.383 3.77 8.0158 8.0347 9.3524.7667.2473 1.5734.415 2.4915.5179.3362.0367 1.7925.0367 2.0724 0 1.4508-.161 2.6706-.5179 3.8874-1.1015.1862-.0948.2222-.1209.1968-.1976-.0168-.0108-1.3945-1.8519-3.0582-4.0924l-3.0268-4.0741-.0059 4.0327c-.0053 3.9183-.0074 4.0382-.0453 4.1208a.4745.4745 0 0 1-.2363.2477c-.0863.043-.1624.0514-.5708.0514H7.096l-.1087-.0678c-.0705-.0441-.1244-.1021-.1576-.1677l-.0495-.1002.0054-5.3446.0088-5.3511.0815-.1026a.6016.6016 0 0 1 .1557-.1404c.0862-.0464.1193-.051.5472-.051h.4551l.1223.0765c.0791.0489.1427.1148.1768.1814l.0508.1008V13.85l2.8446-4.2582c1.5651-2.3422 2.8643-4.2793 2.8873-4.3046.0463-.0504.1259-.1.1965-.1246.0587-.0201.1662-.0238.6861-.0238h.621l.1272.0785c.0774.0479.1422.1139.1767.1851l.0507.1008-.0059 7.2842c-.0059 7.0851-.0074 7.2917-.0453 7.375a.4745.4745 0 0 1-.2363.2477c-.0863.043-.1624.0514-.5708.0514h-.4588l-.1063-.0651a.5756.5756 0 0 1-.1579-.1682l-.0494-.101-.0059-4.0327-.0059-4.0268-2.8372 4.2494c-1.5599 2.3369-2.854 4.2779-2.876 4.3047-.0466.0518-.1259.1014-.1965.126-.0584.0199-.1659.0237-.6862.0237-.5205 0-.6279-.0038-.6863-.0237Z" />
-          </svg>
-        ),
-      },
-      {
-        name: "Node.js",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M11.998,24c-0.321,0-0.641-0.084-0.922-0.247l-2.936-1.737c-0.438-0.245-0.224-0.332-0.080-0.383c0.585-0.203,0.703-0.250,1.328-0.604c0.065-0.037,0.151-0.023,0.218,0.017l2.256,1.339c0.082,0.045,0.197,0.045,0.272,0l8.795-5.076c0.082-0.047,0.134-0.141,0.134-0.238V6.921c0-0.099-0.053-0.192-0.137-0.242l-8.791-5.072c-0.081-0.047-0.189-0.047-0.271,0L3.075,6.68C2.99,6.729,2.936,6.825,2.936,6.921v10.15c0,0.097,0.054,0.189,0.139,0.235l2.409,1.392c1.307,0.654,2.108-0.116,2.108-0.890V7.787c0-0.142,0.114-0.253,0.256-0.253h1.115c0.139,0,0.255,0.112,0.255,0.253v10.021c0,1.745-0.95,2.745-2.604,2.745c-0.508,0-0.909,0-2.026-0.551L1.27,18.675c-0.57-0.329-0.922-0.945-0.922-1.604V6.921c0-0.659,0.353-1.275,0.922-1.603l8.795-5.082c0.557-0.315,1.296-0.315,1.848,0l8.794,5.082c0.570,0.329,0.924,0.944,0.924,1.603v10.15c0,0.659-0.354,1.275-0.924,1.604l-8.794,5.078C12.643,23.916,12.324,24,11.998,24z" />
-          </svg>
-        ),
-      },
-    ],
-  },
-  {
-    label: "Manejo de Datos & APIs",
-    items: [
-      {
-        name: "PostgreSQL",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17.128 0a10.134 10.134 0 0 0-2.755.403l-.063.02A10.922 10.922 0 0 0 12.6.258C11.422.258 10.31.524 9.396 1 8.272.72 7.154.663 6.33.85 4.15 1.29 2.4 3.099 2.4 5.741c0 1.6.396 2.738.87 3.535a5.836 5.836 0 0 0 .037 2.935c.416 1.83 1.61 3.44 3.35 4.005.57 1.815 1.89 3.027 3.74 3.365.42.077.87.117 1.34.117 1.02 0 1.99-.19 2.84-.56.58.28 1.18.41 1.79.41 1.27 0 2.93-.67 3.98-2.95 1.13-2.43.96-5.11-.42-6.67a4.51 4.51 0 0 0-.29-2.43c-.42-1.09-1.28-1.95-2.35-2.28z" />
-          </svg>
-        ),
-      },
-      {
-        name: "SQL Server",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 3.79 2 6v12c0 2.21 4.48 4 10 4s10-1.79 10-4V6c0-2.21-4.48-4-10-4zm0 2c4.42 0 8 1.34 8 3s-3.58 3-8 3-8-1.34-8-3 3.58-3 8-3zM4 9.27C5.48 10.34 8.53 11 12 11s6.52-.66 8-1.73V11c0 1.66-3.58 3-8 3s-8-1.34-8-3zm0 4.87C5.48 15.21 8.53 16 12 16s6.52-.79 8-1.86V15c0 1.66-3.58 3-8 3s-8-1.34-8-3z" />
-          </svg>
-        ),
-      },
-      {
-        name: "REST APIs",
-        icon: (
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-          </svg>
-        ),
-      },
-      {
-        name: "Python",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05 1.07.13z" />
-          </svg>
-        ),
-      },
-    ],
-  },
-  {
-    label: "Infraestructura",
-    items: [
-      {
-        name: "Linux",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.119-2.458 2.19-2.981 3.58-.352.955-.133 2.006.633 2.887l.03.062c1.007 1.646 3.107 2.614 5.63 2.618 2.518-.004 4.648-.972 5.638-2.618l.021-.056c.765-.899.992-1.947.623-2.895-.513-1.395-2.085-2.389-2.98-3.586-.752-1.064-.966-1.924-1.038-3.008-.075-1.562 1.08-5.851-3.296-6.306A2.72 2.72 0 0 0 12.504 0z" />
-          </svg>
-        ),
-      },
-      {
-        name: "Docker",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M13.983 11.078h2.119a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.119a.185.185 0 0 0-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 0 0 .186-.186V3.574a.186.186 0 0 0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 0 0 .186-.186V6.29a.186.186 0 0 0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 0 0 .184-.186V6.29a.185.185 0 0 0-.185-.185H8.1a.185.185 0 0 0-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 0 0 .185-.186V6.29a.185.185 0 0 0-.185-.185H5.136a.186.186 0 0 0-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.118a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 0 0 .184-.185V9.006a.185.185 0 0 0-.184-.186h-2.12a.185.185 0 0 0-.185.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 0 0 .185-.185V9.006a.185.185 0 0 0-.185-.186h-2.12a.186.186 0 0 0-.185.186v1.887c0 .102.083.185.185.185m-2.92 0h2.12a.186.186 0 0 0 .184-.185V9.006a.185.185 0 0 0-.184-.186h-2.12a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 0 0-.75.748 11.376 11.376 0 0 0 .692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 0 0 3.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z" />
-          </svg>
-        ),
-      },
-      {
-        name: "DigitalOcean",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12.04 0C5.408-.02.005 5.37.005 11.992h4.638c0-4.923 4.882-8.731 10.064-6.855 2.079.763 3.738 2.422 4.501 4.501 1.876 5.182-1.932 10.064-6.855 10.064v4.617c6.623 0 12.013-5.403 11.992-12.025C24.324 5.368 18.976-.005 12.04 0z" />
-            <path d="M12.045 20.291v-4.619h-4.62v4.619H3.15v-4.619H.003v-4.619H12.04v9.238z" />
-          </svg>
-        ),
-      },
-      {
-        name: "Nginx",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 0L1.605 6v12L12 24l10.395-6V6L12 0zm0 2.19l8.192 4.73V17.08L12 21.81 3.808 17.08V6.92L12 2.19zM8.08 16.644v-4.518L6.622 9.956l-1.502 2.17v4.518l1.502-2.17 1.458 2.17zm7.84 0v-4.518L14.42 9.956l-1.5 2.17v4.518l1.5-2.17 1.5 2.17zm-3.92 0v-4.518L10.5 9.956 9 12.126v4.518l1.5-2.17 1.5 2.17z" />
-          </svg>
-        ),
-      },
-      {
-        name: "Git",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M23.546 10.93L13.067.452c-.604-.603-1.582-.603-2.188 0L8.708 2.627l2.76 2.76c.645-.215 1.379-.07 1.889.441.516.515.658 1.258.438 1.9l2.658 2.66c.645-.223 1.387-.078 1.9.435.721.72.721 1.884 0 2.604-.719.719-1.881.719-2.6 0-.539-.541-.674-1.337-.404-1.996L12.86 8.955v6.525c.176.086.342.203.488.348.713.721.713 1.883 0 2.6-.719.721-1.889.721-2.609 0-.719-.719-.719-1.879 0-2.598.182-.18.387-.316.605-.406V8.835c-.217-.091-.424-.222-.6-.401-.545-.545-.676-1.342-.396-2.009L7.636 3.7.45 10.881c-.6.605-.6 1.584 0 2.189l10.48 10.477c.604.604 1.582.604 2.186 0l10.43-10.43c.605-.603.605-1.582 0-2.187" />
-          </svg>
-        ),
-      },
-    ],
-  },
-  {
-    label: "Microsoft Office",
-    items: [
-      {
-        name: "Excel",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M21.17 1.5H8.82C7.77 1.5 6.92 2.35 6.92 3.4V6H2.83C2.1 6 1.5 6.6 1.5 7.33v9.34C1.5 17.4 2.1 18 2.83 18h4.09v2.6c0 1.05.85 1.9 1.9 1.9h12.35c1.05 0 1.9-.85 1.9-1.9V3.4c0-1.05-.85-1.9-1.9-1.9zm-9.9 12.84-1.58-2.6-1.58 2.6H6.92l2.42-4-2.42-4h1.2l1.57 2.59 1.58-2.59h1.2l-2.42 4 2.42 4zm8.4 4.26H9.32V18h7.85c.73 0 1.33-.6 1.33-1.33V7.33c0-.73-.6-1.33-1.33-1.33H9.32V3.9h10.35v14.7z"
-            />
-          </svg>
-        ),
-      },
-      {
-        name: "Word",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M21.17 1.5H8.82C7.77 1.5 6.92 2.35 6.92 3.4V6H2.83C2.1 6 1.5 6.6 1.5 7.33v9.34C1.5 17.4 2.1 18 2.83 18h4.09v2.6c0 1.05.85 1.9 1.9 1.9h12.35c1.05 0 1.9-.85 1.9-1.9V3.4c0-1.05-.85-1.9-1.9-1.9zM10.2 14.34 8.9 10.5l-1.3 3.84H6.4L4.63 9h1.14l1.24 4.2L8.33 9h1.16l1.32 4.2L11.99 9h1.04l-1.77 5.34zm9.47 4.26H9.32V18h7.85c.73 0 1.33-.6 1.33-1.33V7.33c0-.73-.6-1.33-1.33-1.33H9.32V3.9h10.35v14.7z"
-            />
-          </svg>
-        ),
-      },
-      {
-        name: "PowerPoint",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M21.17 1.5H8.82C7.77 1.5 6.92 2.35 6.92 3.4V6H2.83C2.1 6 1.5 6.6 1.5 7.33v9.34C1.5 17.4 2.1 18 2.83 18h4.09v2.6c0 1.05.85 1.9 1.9 1.9h12.35c1.05 0 1.9-.85 1.9-1.9V3.4c0-1.05-.85-1.9-1.9-1.9zm-9.2 7.08c.48 0 .87.1 1.18.3.31.2.55.48.71.84.16.36.24.77.24 1.23 0 .5-.1.94-.3 1.31-.2.37-.48.65-.84.85-.36.2-.77.3-1.22.3H9.85V9.03h2.12zm7.7 9.62H9.32V18h7.85c.73 0 1.33-.6 1.33-1.33V7.33c0-.73-.6-1.33-1.33-1.33H9.32V3.9h10.35v14.7zM9.85 10.3v2.3h1.95c.3 0 .54-.09.72-.27.18-.18.27-.44.27-.78 0-.33-.09-.59-.27-.77-.18-.18-.42-.27-.72-.27H9.85z"
-            />
-          </svg>
-        ),
-      },
-      {
-        name: "Power BI",
-        icon: (
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M7.5 21H3V9h4.5v12zm6.75-18h-4.5v18h4.5V3zM21 11h-4.5v10H21V11z"
-            />
-          </svg>
-        ),
-      },
-      {
-        name: "Macros VBA",
-        icon: (
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-            <line x1="19" y1="12" x2="5" y2="12" />
-          </svg>
-        ),
-      },
-    ],
+    icon: <Smile size={22} strokeWidth={1.6} />,
+    title: "Tú no te preocupas por la tecnología",
+    desc: "Nosotros nos encargamos de toda la parte técnica; tú solo ves que tu negocio funciona mejor.",
   },
 ];
 
@@ -1454,693 +1181,6 @@ function TypewriterTitle({ parts, style, className }: { parts: TwPart[]; style?:
   );
 }
 
-// ─── CUBO PORTAFOLIO SCROLL ───────────────────────────────────────────────────
-function CubePortfolio() {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const cubeRightRef = useRef<HTMLDivElement>(null);
-  const activeRef = useRef(0);
-
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth <= 900 : false,
-  );
-  const [cubeH, setCubeH] = useState(0);
-  const [cubeW, setCubeW] = useState(0);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth <= 900);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-
-  useEffect(() => {
-    const el = cubeRightRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => {
-      setCubeH(el.clientHeight);
-      setCubeW(el.clientWidth);
-    });
-    ro.observe(el);
-    setCubeH(el.clientHeight);
-    setCubeW(el.clientWidth);
-    return () => ro.disconnect();
-  }, []);
-
-  const [faceFront, setFaceFront] = useState(0);
-  const [faceAlt, setFaceAlt] = useState(1);
-  const [sceneAngle, setSceneAngle] = useState(0);
-  const [withTransition, setWithTransition] = useState(true);
-  const [cubeDir, setCubeDir] = useState<1 | -1>(1);
-  const animatingRef = useRef(false);
-  const [active, setActive] = useState(0);
-
-  const rotateCube = (nextIdx: number) => {
-    if (animatingRef.current) return;
-    if (nextIdx === activeRef.current) return;
-    animatingRef.current = true;
-    const d: 1 | -1 = nextIdx > activeRef.current ? 1 : -1;
-    setCubeDir(d);
-    setFaceAlt(nextIdx);
-    setWithTransition(true);
-    setSceneAngle(d === 1 ? -90 : 90);
-    setTimeout(() => {
-      setWithTransition(false);
-      setFaceFront(nextIdx);
-      setFaceAlt((nextIdx + d + PORTFOLIO.length) % PORTFOLIO.length);
-      setSceneAngle(0);
-      setTimeout(() => {
-        setWithTransition(true);
-        animatingRef.current = false;
-      }, 30);
-      activeRef.current = nextIdx;
-      setActive(nextIdx);
-    }, 620);
-  };
-
-  const [timerPct, setTimerPct] = useState(0);
-  const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const userScrollRef = useRef(false);
-  const cardPressedRef = useRef(false);
-  const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const INTERVAL = 3500,
-    TICK = 50;
-
-  const startAuto = () => {
-    if (autoTimerRef.current) clearInterval(autoTimerRef.current);
-    if (tickRef.current) clearInterval(tickRef.current);
-    setTimerPct(0);
-    let elapsed = 0;
-    tickRef.current = setInterval(() => {
-      elapsed += TICK;
-      setTimerPct(Math.min((elapsed / INTERVAL) * 100, 100));
-    }, TICK);
-    autoTimerRef.current = setInterval(() => {
-      if (!userScrollRef.current && !cardPressedRef.current) {
-        elapsed = 0;
-        setTimerPct(0);
-        rotateCube((activeRef.current + 1) % PORTFOLIO.length);
-      }
-    }, INTERVAL);
-  };
-
-  const stopAuto = () => {
-    if (autoTimerRef.current) {
-      clearInterval(autoTimerRef.current);
-      autoTimerRef.current = null;
-    }
-    if (tickRef.current) {
-      clearInterval(tickRef.current);
-      tickRef.current = null;
-    }
-    setTimerPct(0);
-  };
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        entry.isIntersecting ? startAuto() : stopAuto();
-      },
-      { threshold: 0.35 },
-    );
-    if (wrapRef.current) observer.observe(wrapRef.current);
-    return () => {
-      observer.disconnect();
-      stopAuto();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      userScrollRef.current = true;
-      if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
-      scrollTimeoutRef.current = setTimeout(() => {
-        userScrollRef.current = false;
-      }, 2000);
-      const el = wrapRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const totalScrollable = el.offsetHeight - window.innerHeight;
-      if (totalScrollable <= 0) return;
-      const scrolled = Math.max(0, Math.min(-rect.top, totalScrollable));
-      const rawIdx = (scrolled / totalScrollable) * (PORTFOLIO.length - 1);
-      const newIdx = Math.round(Math.min(rawIdx, PORTFOLIO.length - 1));
-      if (newIdx !== activeRef.current) rotateCube(newIdx);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Mobile horizontal cube face
-  const MobileFace = ({
-    idx,
-    faceTransform,
-  }: {
-    idx: number;
-    faceTransform: string;
-  }) => {
-    const p = PORTFOLIO[idx];
-    return (
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          transform: faceTransform,
-          backfaceVisibility: "hidden",
-          borderRadius: 20,
-          border: "1px solid rgba(0,212,176,.22)",
-          background: "rgb(6,13,24)",
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-          padding: "1.5rem 1.4rem 1.4rem",
-          boxShadow:
-            "0 16px 48px -12px rgba(0,0,0,.85), 0 0 0 1px rgba(0,212,176,.07) inset, 0 0 40px -20px rgba(0,212,176,.2)",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            right: 0,
-            width: 160,
-            height: 160,
-            background:
-              "radial-gradient(circle at top right,rgba(0,212,176,.1),transparent 65%)",
-            pointerEvents: "none",
-          }}
-        />
-        <div style={{ display: "flex", alignItems: "center", gap: ".75rem", marginBottom: ".8rem" }}>
-          <div style={{ color: "rgba(0,212,176,.65)", flexShrink: 0 }}>
-            {p.icon}
-          </div>
-          <h3
-            style={{
-              fontFamily: "'Space Grotesk',sans-serif",
-              fontWeight: 700,
-              fontSize: "1.25rem",
-              color: "#f0f4ff",
-              letterSpacing: "-.02em",
-              lineHeight: 1.2,
-              margin: 0,
-            }}
-          >
-            {p.title}
-          </h3>
-        </div>
-        <p
-          style={{
-            fontSize: ".81rem",
-            lineHeight: 1.7,
-            color: "rgba(255,255,255,.48)",
-            fontWeight: 300,
-            flexGrow: 1,
-            textAlign: "justify",
-          }}
-        >
-          {p.desc}
-        </p>
-        {/* Badge encima del stack */}
-        <span
-          className="pill"
-          style={{
-            display: "inline-block",
-            fontSize: ".68rem",
-            marginBottom: ".6rem",
-            alignSelf: "flex-start",
-          }}
-        >
-          {p.tag}
-        </span>
-        {/* Footer de la card: stack */}
-        <div
-          style={{
-            borderTop: "1px solid rgba(0,212,176,.1)",
-            marginTop: "1rem",
-            paddingTop: ".8rem",
-            display: "flex",
-            flexWrap: "wrap",
-            gap: ".35rem",
-          }}
-        >
-          {p.stack.map((s: string) => (
-            <span
-              key={s}
-              style={{
-                fontFamily: "'Inter',sans-serif",
-                fontSize: ".68rem",
-                fontWeight: 500,
-                letterSpacing: ".06em",
-                color: "rgba(0,212,176,.75)",
-                background: "rgba(0,212,176,.07)",
-                border: "1px solid rgba(0,212,176,.15)",
-                borderRadius: 6,
-                padding: ".18rem .5rem",
-              }}
-            >
-              {s}
-            </span>
-          ))}
-        </div>
-      </div>
-    );
-  };
-
-  const CardFace = ({
-    idx,
-    faceTransform,
-  }: {
-    idx: number;
-    faceTransform: string;
-  }) => {
-    const p = PORTFOLIO[idx];
-    return (
-      <div
-        className="cube-card-face"
-        style={{
-          position: "absolute",
-          inset: 0,
-          transform: faceTransform,
-          backfaceVisibility: "hidden",
-          borderRadius: 22,
-          border: "1px solid rgba(0,212,176,.22)",
-          background: "rgb(6,13,24)",
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-          padding: "2rem 2.2rem 1.8rem",
-          boxShadow:
-            "0 24px 70px -16px rgba(0,0,0,.8), 0 0 0 1px rgba(0,212,176,.07) inset, 0 0 50px -25px rgba(0,212,176,.25)",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: 0,
-            right: 0,
-            width: 220,
-            height: 220,
-            background:
-              "radial-gradient(circle at top right,rgba(0,212,176,.09),transparent 65%)",
-            pointerEvents: "none",
-          }}
-        />
-        <div style={{ display: "flex", alignItems: "center", gap: ".75rem", marginBottom: "1rem" }}>
-          <div style={{ color: "rgba(0,212,176,.6)", flexShrink: 0 }}>
-            {p.icon}
-          </div>
-          <h3
-            style={{
-              fontFamily: "'Space Grotesk',sans-serif",
-              fontWeight: 700,
-              fontSize: "clamp(1.1rem,1.8vw,1.65rem)",
-              color: "#f0f4ff",
-              letterSpacing: "-.02em",
-              lineHeight: 1.15,
-              margin: 0,
-            }}
-          >
-            {p.title}
-          </h3>
-          <span
-            className="pill"
-            style={{
-              marginLeft: "auto",
-              flexShrink: 0,
-              display: "inline-block",
-            }}
-          >
-            {p.tag}
-          </span>
-        </div>
-        <p
-          style={{
-            fontSize: "clamp(.78rem,.9vw,.84rem)",
-            lineHeight: 1.75,
-            color: "rgba(255,255,255,.48)",
-            fontWeight: 300,
-            flexGrow: 1,
-            textAlign: "justify",
-          }}
-        >
-          {p.desc}
-        </p>
-        {/* Footer de la card: stack */}
-        <div
-          style={{
-            borderTop: "1px solid rgba(0,212,176,.1)",
-            marginTop: "1.2rem",
-            paddingTop: "1rem",
-            display: "flex",
-            flexWrap: "wrap",
-            gap: ".4rem",
-          }}
-        >
-          {p.stack.map((s: string) => (
-            <span
-              key={s}
-              style={{
-                fontFamily: "'Inter',sans-serif",
-                fontSize: ".7rem",
-                fontWeight: 500,
-                letterSpacing: ".06em",
-                color: "rgba(0,212,176,.75)",
-                background: "rgba(0,212,176,.07)",
-                border: "1px solid rgba(0,212,176,.15)",
-                borderRadius: 6,
-                padding: ".2rem .55rem",
-              }}
-            >
-              {s}
-            </span>
-          ))}
-        </div>
-      </div>
-    );
-  };
-
-  const H = cubeH > 0 ? `${Math.round(cubeH / 2)}px` : "28vh";
-  // half-width for mobile horizontal cube — perspective is set far (1600px) to minimise projection overflow
-  const H_m = cubeW > 0 ? `${Math.round(cubeW / 2)}px` : "180px";
-  const MOBILE_CARD_H = 480;
-
-  return (
-    <div
-      ref={wrapRef}
-      id="portafolio"
-      className="portfolio-section"
-      style={{
-        height: `${100 + 20 * (PORTFOLIO.length - 1)}vh`,
-        position: "relative",
-        zIndex: 2,
-      }}
-    >
-      <div
-        className="cube-sticky"
-        style={{
-          position: "sticky",
-          top: 0,
-          height: "100vh",
-          overflow: "clip",
-          background: "#04070f",
-          display: "flex",
-          alignItems: "center",
-        }}
-      >
-        <StarfallBackground />
-        <div
-          style={{
-            position: "absolute",
-            top: "20%",
-            left: "5%",
-            width: 500,
-            height: 500,
-            background:
-              "radial-gradient(circle,rgba(0,212,176,.05),transparent 65%)",
-            filter: "blur(80px)",
-            pointerEvents: "none",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: "10%",
-            right: "0",
-            width: 360,
-            height: 360,
-            background:
-              "radial-gradient(circle,rgba(0,212,176,.04),transparent 65%)",
-            filter: "blur(60px)",
-            pointerEvents: "none",
-          }}
-        />
-        <div className="wrap" style={{ width: "100%", flex: 1, display: "flex", flexDirection: "column" }}>
-          <div
-            className="cube-layout"
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1.25fr",
-              gap: "5rem",
-              alignItems: "center",
-            }}
-          >
-            {/* Columna izquierda */}
-            <div className="cube-left">
-              <span
-                className="stag cube-heading"
-                style={{ marginBottom: "1rem", display: "flex" }}
-              >
-                Portafolio de Soluciones
-              </span>
-              <TypewriterTitle
-                className="cube-heading"
-                parts={[{ text: "Proyectos realizados." }]}
-                style={{
-                  fontFamily: "'Space Grotesk',sans-serif",
-                  fontWeight: 700,
-                  fontSize: "clamp(1.6rem,4vw,3rem)",
-                  color: "#f0f4ff",
-                  letterSpacing: "-.02em",
-                  marginBottom: "1rem",
-                  lineHeight: 1.1,
-                }}
-              />
-              <p
-                className="cube-info-desc"
-                style={{
-                  fontSize: ".93rem",
-                  color: "rgba(255,255,255,.35)",
-                  lineHeight: 1.85,
-                  fontWeight: 300,
-                  maxWidth: 440,
-                }}
-              >
-                Proyectos que van desde inclusión social hasta gestión
-                empresarial. Tecnologías distintas, contextos distintos, mismo
-                nivel de compromiso.
-              </p>
-              <div
-                className="cube-title-ticker"
-                style={{
-                  marginTop: "2.5rem",
-                  overflow: "hidden",
-                  height: "2.2rem",
-                  position: "relative",
-                }}
-              >
-                {PORTFOLIO.map((p, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      fontFamily: "'Space Grotesk',sans-serif",
-                      fontWeight: 700,
-                      fontSize: "1.3rem",
-                      color: "#00d4b0",
-                      letterSpacing: "-.01em",
-                      position: "absolute",
-                      opacity: i === active ? 1 : 0,
-                      transform:
-                        i === active
-                          ? "translateY(0)"
-                          : cubeDir === 1
-                            ? "translateY(100%)"
-                            : "translateY(-100%)",
-                      transition: "all .45s cubic-bezier(.645,.045,.355,1)",
-                    }}
-                  >
-                    {p.title}
-                  </div>
-                ))}
-              </div>
-              <div
-                className="cube-dots"
-                style={{
-                  display: "flex",
-                  gap: ".5rem",
-                  marginTop: "2rem",
-                  alignItems: "center",
-                }}
-              >
-                {PORTFOLIO.map((_, i) => (
-                  <div
-                    key={i}
-                    onClick={() => {
-                      rotateCube(i);
-                      startAuto();
-                    }}
-                    style={{
-                      height: 3,
-                      borderRadius: 3,
-                      cursor: "pointer",
-                      width: i === active ? 36 : 12,
-                      background: "rgba(255,255,255,.12)",
-                      transition: "all .4s ease",
-                      position: "relative",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {i === active && (
-                      <div
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          background: "#00d4b0",
-                          width: `${timerPct}%`,
-                          transition: `width ${TICK}ms linear`,
-                          borderRadius: 3,
-                        }}
-                      />
-                    )}
-                    {i !== active && (
-                      <div
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          background: i < active ? "#00d4b0" : "transparent",
-                          borderRadius: 3,
-                        }}
-                      />
-                    )}
-                  </div>
-                ))}
-                <span
-                  style={{
-                    marginLeft: ".5rem",
-                    fontSize: ".72rem",
-                    fontFamily: "'Inter',sans-serif",
-                    color: "rgba(255,255,255,.25)",
-                    letterSpacing: ".12em",
-                  }}
-                >
-                  {String(active + 1).padStart(2, "0")} /{" "}
-                  {String(PORTFOLIO.length).padStart(2, "0")}
-                </span>
-              </div>
-             
-            </div>
-            {/* Columna derecha — cubo */}
-            {/* Mobile cube (horizontal rotateY) */}
-            <div
-              className="cube-right cube-mobile-only"
-              style={{
-                width: "100%",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "1rem",
-              }}
-            >
-              <div
-                ref={isMobile ? cubeRightRef : undefined}
-                style={{
-                  width: "92%",
-                  maxWidth: 360,
-                  position: "relative",
-                  perspective: "2400px",
-                  perspectiveOrigin: "50% 50%",
-                }}
-              >
-                <div
-                  style={{
-                    position: "relative",
-                    width: "100%",
-                    height: MOBILE_CARD_H,
-                    transformStyle: "preserve-3d",
-                    transform: `rotateY(${isMobile ? sceneAngle : 0}deg)`,
-                    transition: withTransition
-                      ? "transform 0.62s cubic-bezier(.4,0,.2,1)"
-                      : "none",
-                  }}
-                >
-                  <MobileFace
-                    idx={faceFront}
-                    faceTransform={`translateZ(${H_m})`}
-                  />
-                  <MobileFace
-                    idx={faceAlt}
-                    faceTransform={`rotateY(90deg)  translateZ(${H_m})`}
-                  />
-                  <MobileFace
-                    idx={faceAlt}
-                    faceTransform={`rotateY(-90deg) translateZ(${H_m})`}
-                  />
-                </div>
-              </div>
-              {/* Dots indicator — mobile only, below card */}
-              <div style={{ display: "flex", gap: ".5rem", alignItems: "center", justifyContent: "center", width: "92%", maxWidth: 360 }}>
-                {PORTFOLIO.map((_, i) => (
-                  <div
-                    key={i}
-                    onClick={() => { rotateCube(i); startAuto(); }}
-                    style={{
-                      height: 3,
-                      borderRadius: 3,
-                      cursor: "pointer",
-                      width: i === active ? 36 : 12,
-                      background: "rgba(255,255,255,.12)",
-                      transition: "all .4s ease",
-                      position: "relative",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {i === active && (
-                      <div style={{ position: "absolute", inset: 0, background: "#00d4b0", width: `${timerPct}%`, transition: `width ${TICK}ms linear`, borderRadius: 3 }} />
-                    )}
-                    {i !== active && (
-                      <div style={{ position: "absolute", inset: 0, background: i < active ? "#00d4b0" : "transparent", borderRadius: 3 }} />
-                    )}
-                  </div>
-                ))}
-                <span style={{ marginLeft: ".5rem", fontSize: ".72rem", fontFamily: "'Inter',sans-serif", color: "rgba(255,255,255,.25)", letterSpacing: ".12em" }}>
-                  {String(active + 1).padStart(2, "0")} / {String(PORTFOLIO.length).padStart(2, "0")}
-                </span>
-              </div>
-            </div>
-            {/* Desktop cube (vertical rotateX) */}
-            <div
-              ref={!isMobile ? cubeRightRef : undefined}
-              className="cube-right cube-desktop-only"
-              onMouseDown={() => { cardPressedRef.current = true; }}
-              onMouseUp={() => { cardPressedRef.current = false; }}
-              onMouseLeave={() => { cardPressedRef.current = false; }}
-              style={{
-                height: "56vh",
-                perspective: "900px",
-                perspectiveOrigin: "50% 50%",
-              }}
-            >
-              <div
-                style={{
-                  position: "relative",
-                  width: "100%",
-                  height: "100%",
-                  transformStyle: "preserve-3d",
-                  transform: `rotateX(${!isMobile ? sceneAngle : 0}deg)`,
-                  transition: withTransition
-                    ? "transform 0.62s cubic-bezier(.4,0,.2,1)"
-                    : "none",
-                }}
-              >
-                <CardFace idx={faceFront} faceTransform={`translateZ(${H})`} />
-                <CardFace
-                  idx={faceAlt}
-                  faceTransform={`rotateX(-90deg) translateZ(${H})`}
-                />
-                <CardFace
-                  idx={faceAlt}
-                  faceTransform={`rotateX(90deg) translateZ(${H})`}
-                />
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // ─── PÁGINA PRINCIPAL ─────────────────────────────────────────────────────────
 export default function NOVUSPage() {
@@ -2154,7 +1194,6 @@ export default function NOVUSPage() {
   const [stV, ssV] = useState(false);
   const [abV, sabV] = useState(false);
   const [svV, ssvV] = useState(false);
-  const [ptV, sptV] = useState(false);
   const [skV, sskV] = useState(false);
   const [ctV, sctV] = useState(false);
 
@@ -2192,7 +1231,6 @@ export default function NOVUSPage() {
   const stRef = useRef<HTMLElement>(null),
     abRef = useRef<HTMLElement>(null),
     svRef = useRef<HTMLElement>(null),
-    ptRef = useRef<HTMLElement>(null),
     skRef = useRef<HTMLElement>(null),
     ctRef = useRef<HTMLElement>(null);
 
@@ -2221,8 +1259,8 @@ export default function NOVUSPage() {
       new IntersectionObserver(([e]) => {
         if (e.isIntersecting) s(true);
       }, opt);
-    const obs = [mk(ssV), mk(sabV), mk(ssvV), mk(sptV), mk(sskV), mk(sctV)];
-    [stRef, abRef, svRef, ptRef, skRef, ctRef].forEach((r, i) => {
+    const obs = [mk(ssV), mk(sabV), mk(ssvV), mk(sskV), mk(sctV)];
+    [stRef, abRef, svRef, skRef, ctRef].forEach((r, i) => {
       if (r.current) obs[i].observe(r.current);
     });
     return () => obs.forEach((o) => o.disconnect());
@@ -2329,10 +1367,9 @@ export default function NOVUSPage() {
                 Inicio
               </a>
               {[
-                ["Sobre mí", "#sobre-mi"],
+                ["Nosotros", "#nosotros"],
                 ["Servicios", "#servicios"],
-                ["Experiencia", "#portafolio"],
-                ["Stack", "#stack"],
+                ["Garantías", "#garantias"],
               ].map(([l, h]) => (
                 <a
                   key={l}
@@ -2416,10 +1453,9 @@ export default function NOVUSPage() {
           </button>
           <div className="nav-menu">
             {[
-              ["Sobre mí", "#sobre-mi"],
+              ["Nosotros", "#nosotros"],
               ["Servicios", "#servicios"],
-              ["Experiencia", "#portafolio"],
-              ["Stack", "#stack"],
+              ["Garantías", "#garantias"],
             ].map(([l, h]) => (
               <a
                 key={l}
@@ -2567,8 +1603,8 @@ export default function NOVUSPage() {
                 <a href="#contacto" className="btn-p" style={{ flex: 1, textAlign: "center" }}>
                   Contactar
                 </a>
-                <a href="#portafolio" className="btn-o" style={{ flex: 1, textAlign: "center" }}>
-                  Ver Portafolio
+                <a href="#servicios" className="btn-o" style={{ flex: 1, textAlign: "center" }}>
+                  Ver Servicios
                 </a>
               </div>
             </div>
@@ -2659,10 +1695,10 @@ export default function NOVUSPage() {
       </div>
       <div className="div" />
 
-      {/* ── SOBRE MÍ ── */}
+      {/* ── NOSOTROS ── */}
       <section
         ref={abRef as React.RefObject<HTMLElement>}
-        id="sobre-mi"
+        id="nosotros"
         style={{
           padding: "clamp(4rem,9vw,8rem) 0",
           position: "relative",
@@ -2690,10 +1726,10 @@ export default function NOVUSPage() {
                 marginBottom: "1rem",
               }}
             >
-              Sobre mí
+              Nosotros
             </span>
             <TypewriterTitle
-              parts={[{ text: "Ingeniero que construye con " }, { text: "propósito real.", highlight: true }]}
+              parts={[{ text: "Automatización e IA para negocios que quieren " }, { text: "más clientes y menos trabajo manual.", highlight: true }]}
               style={{
                 fontFamily: "'Space Grotesk',sans-serif",
                 fontWeight: 700,
@@ -2720,7 +1756,7 @@ export default function NOVUSPage() {
             }}
             className="about-grid"
           >
-            {/* Columna izquierda — quién soy */}
+            {/* Columna izquierda — qué hacemos */}
             <div>
               <div
                 style={{
@@ -2748,7 +1784,7 @@ export default function NOVUSPage() {
                     margin: 0,
                   }}
                 >
-                  Quién soy
+                  Qué hacemos
                 </h3>
               </div>
               <p
@@ -2761,60 +1797,16 @@ export default function NOVUSPage() {
                   marginBottom: "1.4rem",
                 }}
               >
-                Soy Ingeniero en Sistemas Computacionales, egresado del{" "}
+                Diseñamos e implementamos{" "}
                 <span style={{ color: "#5ef5e0", fontWeight: 500 }}>
-                  {" "}
-                  Tecnológico Nacional de México, Campus Culiacán
-                </span>
-                , Me apasiona la resolución de problemas complejos a través del
-                código y mantengo la firme convicción de que nunca es tarde para
-                seguir aprendiendo.
+                  soluciones de automatización e inteligencia artificial
+                </span>{" "}
+                para negocios que necesitan atender más clientes, responder
+                más rápido y perder menos tiempo en tareas repetitivas. Desde
+                un asistente que agenda citas por WhatsApp hasta un dashboard
+                con los números del día, cada solución se conecta directo con
+                las herramientas que ya usas.
               </p>
-
-              {/* Badge tesis */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "flex-start",
-                  gap: "1rem",
-                  background:
-                    "linear-gradient(135deg, rgba(0,212,176,.07), rgba(94,245,224,.03))",
-                  border: "1px solid rgba(0,212,176,.18)",
-                  borderLeft: "3px solid #00d4b0",
-                  borderRadius: "0 12px 12px 0",
-                  padding: "1.1rem 1.3rem",
-                  marginBottom: "1.6rem",
-                }}
-              >
-                <span style={{ fontSize: "1.35rem", flexShrink: 0 }}>🎓</span>
-                <div>
-                  <div
-                    style={{
-                      fontSize: ".68rem",
-                      letterSpacing: ".16em",
-                      textTransform: "uppercase",
-                      color: "#00d4b0",
-                      fontWeight: 700,
-                      marginBottom: ".3rem",
-                    }}
-                  >
-                    Tesis con énfasis en Inteligencia Artificial
-                  </div>
-                  <div
-                    style={{
-                      fontSize: ".89rem",
-                      color: "rgba(255,255,255,.7)",
-                      lineHeight: 1.65,
-                    }}
-                  >
-                    <span style={{ color: "#f0f4ff", fontWeight: 600 }}>
-                      Sistema de Traducción de Lenguaje de Señas Mexicano
-                    </span>{" "}
-                    a texto y voz. <br />
-                    Redes neuronales aplicadas a tecnología de inclusión social.
-                  </div>
-                </div>
-              </div>
 
               <p
                 style={{
@@ -2825,10 +1817,10 @@ export default function NOVUSPage() {
                   fontWeight: 300,
                 }}
               >
-                A lo largo de mi carrera he adaptado mi metodología a proyectos
-                versátiles: desde la creación de páginas web corporativas y el
-                sistema de supervisión documental ARGUS, hasta dicho sistema
-                innovador de traducción que marcó mi formación profesional.
+                Trabajamos con restaurantes, consultorios, farmacias, retail
+                y negocios de servicio que buscan atraer más clientes y
+                ofrecer una experiencia más rápida y profesional, sin
+                depender de procesos manuales ni hojas de cálculo.
               </p>
             </div>
 
@@ -2843,7 +1835,7 @@ export default function NOVUSPage() {
               className="about-divider"
             />
 
-            {/* Columna derecha — filosofía + visión */}
+            {/* Columna derecha — enfoque + a quién ayudamos */}
             <div
               style={{
                 display: "flex",
@@ -2851,7 +1843,7 @@ export default function NOVUSPage() {
                 gap: "2.4rem",
               }}
             >
-              {/* Filosofía */}
+              {/* Enfoque */}
               <div
                 style={{
                   background: "rgba(0,212,176,.04)",
@@ -2880,7 +1872,7 @@ export default function NOVUSPage() {
                       margin: 0,
                     }}
                   >
-                    Filosofía
+                    Nuestro enfoque
                   </h4>
                 </div>
                 <p
@@ -2893,16 +1885,15 @@ export default function NOVUSPage() {
                     margin: 0,
                   }}
                 >
-                 La programación es la herramienta, pero la
-                  adaptabilidad es el verdadero motor. Enfrento cada problema
-                  complejo como una oportunidad para seguir forjando mi
-                  experiencia. Creo en el desarrollo versátil y en utilizar el
-                  código para crear soluciones reales que aporten valor en
-                  cualquier entorno de trabajo.
+                  Priorizamos soluciones que se implementan rápido y generan
+                  resultados medibles: más reservaciones confirmadas, menos
+                  tiempo de respuesta y reportes que llegan solos. La
+                  tecnología debe trabajar para atraer y retener clientes, no
+                  quedarse en una demo bonita.
                 </p>
               </div>
 
-              {/* Visión */}
+              {/* A quién ayudamos */}
               <div
                 style={{
                   background: "rgba(0,212,176,.04)",
@@ -2931,7 +1922,7 @@ export default function NOVUSPage() {
                       margin: 0,
                     }}
                   >
-                    Visión
+                    A quién ayudamos
                   </h4>
                 </div>
                 <p
@@ -2944,11 +1935,10 @@ export default function NOVUSPage() {
                     margin: 0,
                   }}
                 >
-                  Consolidarme como un Ingeniero en Sistemas referente en
-                  el desarrollo de proyectos tecnológicos innovadores y de alto
-                  impacto. Transformar desafíos complejos en soluciones
-                  tangibles desde plataformas corporativas hasta herramientas
-                  tecnológicas que promuevan la inclusión.
+                  Restaurantes, consultorios, barberías, spas, farmacias y
+                  negocios de retail que atienden clientes todos los días y
+                  necesitan un socio tecnológico que entienda su operación,
+                  no solo que entregue código.
                 </p>
               </div>
             </div>
@@ -3011,9 +2001,9 @@ export default function NOVUSPage() {
                 margin: 0,
               }}
             >
-              Cada proyecto es diferente, y lo trato como tal. Me involucro
-              desde el primer día para entender bien lo que necesitas y
-              construir una solución que realmente te funcione.
+              Soluciones de automatización e inteligencia artificial
+              pensadas para atraer más clientes, responder más rápido y
+              quitarte trabajo manual de encima.
             </p>
           </div>
           <div
@@ -3097,15 +2087,10 @@ export default function NOVUSPage() {
 
       <div className="div" />
 
-      {/* ── PORTAFOLIO ── */}
-      <CubePortfolio />
-
-      <div className="div" />
-
-      {/* ── STACK ── */}
+      {/* ── GARANTÍAS ── */}
       <section
         ref={skRef as React.RefObject<HTMLElement>}
-        id="stack"
+        id="garantias"
         style={{
           padding: "clamp(3.5rem,8vw,7rem) 0",
           position: "relative",
@@ -3136,10 +2121,10 @@ export default function NOVUSPage() {
                 className="stag"
                 style={{ marginBottom: "1rem", display: "flex" }}
               >
-                Stack Tecnológico
+                Nuestro compromiso
               </span>
               <TypewriterTitle
-                parts={[{ text: "Herramientas con las que trabajo" }]}
+                parts={[{ text: "Que tu app nunca falle y resuelva el problema" }]}
                 style={{
                   fontFamily: "'Space Grotesk',sans-serif",
                   fontWeight: 700,
@@ -3159,24 +2144,30 @@ export default function NOVUSPage() {
                   fontWeight: 300,
                 }}
               >
-                Son las herramientas que manejo hoy. Las fui conociendo proyecto
-                a proyecto, desde cero, y eso me enseñó no solo a usarlas sino a
-                entender su potencial. Siempre estoy aprendiendo algo nuevo para
-                tener más y mejores formas de resolver problemas y ofrecer un
-                mejor servicio.
+                A ti no te tiene que importar qué tecnología usamos por
+                dentro. Lo único que importa es que tu negocio atienda
+                clientes sin interrupciones y que el problema que nos
+                trajiste quede resuelto de verdad.
               </p>
             </div>
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: "2.2rem",
+                gap: "1.4rem",
               }}
             >
-              {STACK_GROUPS.map((g, i) => (
+              {GUARANTEES.map((g, i) => (
                 <div
                   key={i}
                   style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "1rem",
+                    background: "rgba(0,212,176,.04)",
+                    border: "1px solid rgba(0,212,176,.12)",
+                    borderRadius: 14,
+                    padding: "1.3rem 1.5rem",
                     opacity: skV ? 1 : 0,
                     transform: skV ? "none" : "translateY(20px)",
                     transition: `all .7s ease ${0.1 + i * 0.15}s`,
@@ -3184,79 +2175,37 @@ export default function NOVUSPage() {
                 >
                   <div
                     style={{
-                      fontSize: ".68rem",
-                      letterSpacing: ".18em",
-                      textTransform: "uppercase",
                       color: "#00d4b0",
-                      fontWeight: 600,
-                      marginBottom: "1rem",
-                      fontFamily: "'Inter',sans-serif",
+                      display: "flex",
+                      flexShrink: 0,
+                      marginTop: ".1rem",
                     }}
                   >
-                    {g.label}
+                    {g.icon}
                   </div>
-                  <div
-                    className="stack-chips"
-                    style={{ display: "flex", flexWrap: "wrap", gap: ".65rem" }}
-                  >
-                    {g.items.map((it, j) => (
-                      <div
-                        key={j}
-                        className="stack-chip"
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: ".5rem",
-                          background: "rgba(0,212,176,.06)",
-                          border: "1px solid rgba(0,212,176,.14)",
-                          borderRadius: "10px",
-                          padding: ".45rem .85rem .45rem .65rem",
-                          transition: "all .25s ease",
-                          cursor: "default",
-                        }}
-                        onMouseEnter={(e) => {
-                          (e.currentTarget as HTMLDivElement).style.background =
-                            "rgba(0,212,176,.13)";
-                          (
-                            e.currentTarget as HTMLDivElement
-                          ).style.borderColor = "rgba(0,212,176,.35)";
-                          (e.currentTarget as HTMLDivElement).style.transform =
-                            "translateY(-2px)";
-                        }}
-                        onMouseLeave={(e) => {
-                          (e.currentTarget as HTMLDivElement).style.background =
-                            "rgba(0,212,176,.06)";
-                          (
-                            e.currentTarget as HTMLDivElement
-                          ).style.borderColor = "rgba(0,212,176,.14)";
-                          (e.currentTarget as HTMLDivElement).style.transform =
-                            "none";
-                        }}
-                      >
-                        <span
-                          style={{
-                            color: "#00d4b0",
-                            display: "flex",
-                            width: 18,
-                            height: 18,
-                            flexShrink: 0,
-                          }}
-                        >
-                          {it.icon}
-                        </span>
-                        <span
-                          style={{
-                            fontSize: ".82rem",
-                            color: "rgba(255,255,255,.7)",
-                            fontWeight: 500,
-                            fontFamily: "'Inter',sans-serif",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {it.name}
-                        </span>
-                      </div>
-                    ))}
+                  <div>
+                    <h4
+                      style={{
+                        fontFamily: "'Space Grotesk',sans-serif",
+                        fontWeight: 700,
+                        fontSize: ".95rem",
+                        color: "#f0f4ff",
+                        margin: "0 0 .4rem",
+                      }}
+                    >
+                      {g.title}
+                    </h4>
+                    <p
+                      style={{
+                        fontSize: ".86rem",
+                        lineHeight: 1.7,
+                        color: "rgba(255,255,255,.5)",
+                        fontWeight: 300,
+                        margin: 0,
+                      }}
+                    >
+                      {g.desc}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -3298,10 +2247,10 @@ export default function NOVUSPage() {
                 display: "flex",
               }}
             >
-              ¿Tienes un desafío técnico?
+              ¿Quieres atraer más clientes?
             </span>
             <TypewriterTitle
-              parts={[{ text: "Trabajo directamente contigo para construir la " }, { text: "infraestructura que tu proyecto necesita.", highlight: true }]}
+              parts={[{ text: "Implementamos la automatización que tu negocio necesita para " }, { text: "vender más y atender mejor.", highlight: true }]}
               style={{
                 fontFamily: "'Space Grotesk',sans-serif",
                 fontWeight: 700,
@@ -3320,8 +2269,8 @@ export default function NOVUSPage() {
                 fontWeight: 300,
               }}
             >
-              Consultoría técnica directa, sin intermediarios ni procesos
-              largos. Del primer mensaje al sistema en producción.
+              Diagnóstico directo, sin intermediarios ni procesos largos.
+              Del primer mensaje a la solución funcionando.
             </p>
           </div>
           <div style={{ maxWidth: 620, margin: "0 auto" }}>
@@ -3428,11 +2377,11 @@ export default function NOVUSPage() {
                       marginBottom: ".45rem",
                     }}
                   >
-                    Tipo de proyecto
+                    Servicio de interés
                   </label>
                   <input
                     className="inp"
-                    placeholder="App web, API, consultoría..."
+                    placeholder="Agente 24/7, dashboards, ERP..."
                   />
                 </div>
                 {/* Mensaje */}
@@ -3453,7 +2402,7 @@ export default function NOVUSPage() {
                   <textarea
                     className="inp"
                     rows={4}
-                    placeholder="Describe el desafío técnico..."
+                    placeholder="Cuéntanos qué necesita tu negocio..."
                     style={{ resize: "vertical", lineHeight: 1.7 }}
                   />
                 </div>
@@ -3520,8 +2469,7 @@ export default function NOVUSPage() {
                 letterSpacing: ".12em",
               }}
             >
-              © 2025 NOVUS · ING. Jesús Javier · Culiacán, Sinaloa —
-              México
+              © 2025 NOVUS · Culiacán, Sinaloa — México
             </div>
             <div style={{ display: "flex", gap: "1.8rem" }}>
               {["LinkedIn", "GitHub", "Facebook"].map((s) => (
