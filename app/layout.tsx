@@ -1,26 +1,32 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
+const inter = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-head", display: "swap" });
+
 export const metadata: Metadata = {
-  title: "NOVUS · Arquitectura de Software & Cloud",
-  description: "Ingeniería de software y arquitectura cloud a medida. Especialista en la creación, despliegue y escalabilidad de sistemas críticos.",
+  title: "NOVUS · Digitaliza. Automatiza. Crece.",
+  description:
+    "Aplicaciones móviles y web, automatización e inteligencia artificial para empresas pequeñas, medianas y grandes.",
+  openGraph: {
+    title: "NOVUS · Digitaliza. Automatiza. Crece.",
+    description:
+      "Aplicaciones, automatización e inteligencia artificial para empresas que quieren crecer.",
+    locale: "es_MX",
+    type: "website",
+  },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#f6f8fc",
+  colorScheme: "light",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-      </head>
-      <body>
-        {children}
-      </body>
+    <html lang="es" className={`${inter.variable} ${grotesk.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
